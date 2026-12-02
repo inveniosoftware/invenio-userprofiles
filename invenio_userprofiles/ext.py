@@ -12,6 +12,7 @@ from invenio_theme.proxies import current_theme_icons
 from . import config
 from .api import current_userprofile
 from .forms import confirm_register_form_factory, register_form_factory
+from .views import is_email_page_enabled
 
 
 class InvenioUserProfiles(object):
@@ -106,3 +107,15 @@ def init_menu(app):
         ),
         order=0,
     )
+
+    if is_email_page_enabled(app):
+        current_menu.submenu("settings.email").register(
+            endpoint="invenio_userprofiles.email",
+            text=_(
+                "%(icon)s Email",
+                icon=LazyString(
+                    lambda: f'<i class="{current_theme_icons.envelope}"></i>'
+                ),
+            ),
+            order=0,
+        )

@@ -124,8 +124,8 @@ class ProfileForm(FlaskForm):
         super().populate_obj(user)
 
 
-class EmailProfileForm(ProfileForm):
-    """Form to allow editing of email address."""
+class EmailForm(FlaskForm):
+    """Form to change the email address, on the Email page."""
 
     email = StringField(
         # NOTE: Form field label
@@ -155,6 +155,14 @@ class EmailProfileForm(ProfileForm):
             EqualTo("email", message=_("Email addresses do not match.")),
         ],
     )
+
+
+class EmailProfileForm(ProfileForm, EmailForm):
+    """Profile form that also changes the email address.
+
+    The profile page doesn't use it any more: the email has its own page with
+    :class:`EmailForm`. Kept so that code importing it keeps working.
+    """
 
 
 class VerificationForm(FlaskForm):
