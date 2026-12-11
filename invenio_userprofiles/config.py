@@ -26,3 +26,13 @@ USERPROFILES_SETTINGS_TEMPLATE = None
 
 USERPROFILES_READ_ONLY = False
 """Make the user profiles read-only."""
+
+USERPROFILES_OWNERSHIP_TRANSFER_ENABLED = False
+"""Enable the ownership transfer opt-in preference.
+
+When ``True``, the profile preferences form shows an
+``Allow ownership transfer requests`` toggle (off by default) that lets users
+allow whether or not ownership transfer requests can be created targeting
+them. Ownership transfer requests targeting users that have not opted in
+are rejected at creation.
+"""
