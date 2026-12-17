@@ -1,0 +1,58 @@
+{#
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{%- extends config.USERPROFILES_SETTINGS_TEMPLATE %}
+
+{% from "invenio_userprofiles/settings/_macros.html" import render_field %}
+{% from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
+
+{% set panel_title = _("Email") %}
+{% set panel_icon = "envelope icon" %}
+
+{%- block settings_content scoped %}
+  <section aria-label="{{ panel_title }}" class="ui segments">
+    <div class="ui segment secondary">
+      <i class="{{ panel_icon }}" aria-hidden="true"></i>
+      <h2 class="ui tiny header inline-block m-0">{{ panel_title }}</h2>
+    </div>
+
+    <div class="ui segment">
+      {{ reauth_box("email", _("Change e-mail")) }}
+
+      {#- The form is disabled until the user confirms it's them #}
+      {%- set locked = is_reauth_locked() %}
+      {%- set form = email_form %}
+
+      <form method="POST" name="email_form" class="ui form">
+        {%- for field in form %}
+          {%- if field.widget.input_type == 'hidden' %}
+            {{ field() }}
+          {%- else %}
+            {{ render_field(field, enabled=not locked, placeholder=current_user.email) }}
+          {%- endif %}
+        {%- endfor %}
+
+        <div class="form-actions">
+          <a
+            role="button"
+            href="{{ url_for('invenio_userprofiles.email') }}"
+            class="ui labeled icon button{% if locked %} disabled{% endif %}"
+            {% if locked %}aria-disabled="true"{% endif %}
+          >
+            <i class="close icon" aria-hidden="true"></i>
+            {{ _('Cancel') }}
+          </a>
+          <button
+            type="submit"
+            class="ui primary labeled icon button"
+            {% if locked %}disabled{% endif %}
+          >
+            <i class="check icon" aria-hidden="true"></i>
+            {{ _('Update email') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+{%- endblock %}

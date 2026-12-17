@@ -1,0 +1,34 @@
+{#
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{%- extends config.USERPROFILES_SETTINGS_TEMPLATE %}
+
+{% from "invenio_userprofiles/settings/_macros.html" import render_field %}
+{% from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
+
+{% set panel_title = _("Email") %}
+{% set panel_icon = "fa fa-envelope" %}
+
+{%- block settings_form %}
+  {{ reauth_box("email", _("Change e-mail")) }}
+
+  {#- The form is disabled until the user confirms it's them #}
+  {%- set locked = is_reauth_locked() %}
+  {%- set form = email_form %}
+
+  <form method="POST" name="email_form">
+  {%- for field in form %}
+    {%- if field.widget.input_type == 'hidden' %}
+      {{ field() }}
+    {%- else %}
+      {{ render_field(field, enabled=not locked, placeholder=current_user.email) }}
+    {%- endif %}
+  {%- endfor %}
+
+    <div class="form-actions">
+      <a href="{{ url_for('invenio_userprofiles.email') }}" class="btn btn-default{% if locked %} disabled{% endif %}"><i class="fa fa-times"></i> {{ _('Cancel') }}</a>
+      <button type="submit" class="btn btn-primary" {% if locked %}disabled{% endif %}><i class="fa fa-check"></i> {{ _('Update email') }}</button>
+    </div>
+  </form>
+{%- endblock settings_form %}

@@ -145,6 +145,15 @@ def app(base_app):
 
 
 @pytest.fixture
+def app_without_local_login(base_app):
+    """Flask application where users only log in with external accounts."""
+    base_app.config.update(
+        ACCOUNTS_LOCAL_LOGIN_ENABLED=False,
+    )
+    return _init_userprofiles_app(base_app)
+
+
+@pytest.fixture
 def app_with_csrf(base_app):
     """Flask application with CSRF security enabled."""
     base_app.config.update(
