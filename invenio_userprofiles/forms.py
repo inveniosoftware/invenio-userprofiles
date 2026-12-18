@@ -11,6 +11,7 @@ from invenio_accounts.utils import validate_username
 from invenio_i18n import lazy_gettext as _
 from werkzeug.local import LocalProxy
 from wtforms import (
+    BooleanField,
     FormField,
     RadioField,
     SelectField,
@@ -226,6 +227,17 @@ class PreferencesForm(FlaskForm):
         ),
     )
 
+    accept_ownership_transfers = BooleanField(
+        _("Allow ownership transfer requests"),
+        description=_(
+            "Allow other users to create record or community ownership "
+            "transfer requests where you are the recipient. If disabled, "
+            "no ownership transfer request can be created targeting you. "
+            "Available only when Profile visibility is Public."
+        ),
+        default=False,
+    )
+
     locale = LocalProxy(
         lambda: SelectField(
             _("Preferences locale"),
@@ -249,6 +261,22 @@ class PreferencesForm(FlaskForm):
         super().process(
             formdata=formdata, obj=obj, data=data, extra_filters=extra_filters, **kwargs
         )
+
+    def validate(self, *args, **kwargs):
+        """Validate, auto-clearing the toggle while the profile is hidden.
+
+        Hidden wins: submitting private + enabled in one save (including
+        disabling + hiding at the same time) coerces the toggle off instead
+        of failing, so the save always succeeds.
+        """
+        if "accept_ownership_transfers" in self._fields:
+            try:
+                visibility = self.visibility.data
+            except AttributeError:
+                visibility = None
+            if visibility == "restricted":
+                self.accept_ownership_transfers.data = False
+        return super().validate(*args, **kwargs)
 
     def populate_obj(self, user):
         """Populates the obj."""

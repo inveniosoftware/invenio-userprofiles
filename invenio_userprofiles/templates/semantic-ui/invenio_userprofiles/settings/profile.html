@@ -105,4 +105,32 @@
       </form>
     </div>
   </section>
+  {%- if preferences_form.accept_ownership_transfers is defined %}
+  <script>
+    (function () {
+      var visibilityInputs = document.querySelectorAll(
+        'input[name="preferences-visibility"]'
+      );
+      var transferInput = document.getElementById(
+        "preferences-accept_ownership_transfers"
+      );
+      if (!transferInput || !visibilityInputs.length) return;
+      function currentVisibility() {
+        var checked = document.querySelector(
+          'input[name="preferences-visibility"]:checked'
+        );
+        return checked ? checked.value : null;
+      }
+      function updateTransferState() {
+        var hidden = currentVisibility() === "restricted";
+        transferInput.disabled = hidden;
+        if (hidden) transferInput.checked = false;
+      }
+      visibilityInputs.forEach(function (el) {
+        el.addEventListener("change", updateTransferState);
+      });
+      updateTransferState();
+    })();
+  </script>
+  {%- endif %}
 {% endblock %}

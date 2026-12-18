@@ -54,6 +54,32 @@ def profile():
     preferences_form = PreferencesForm(
         formdata=None, obj=current_user, prefix="preferences"
     )
+    if not current_app.config.get("USERPROFILES_OWNERSHIP_TRANSFER_ENABLED", False):
+        # Hide the opt-in toggle when the feature is disabled. Removing from
+        # _fields ensures it is neither rendered nor processed/populated.
+        preferences_form._fields.pop("accept_ownership_transfers", None)
+        if hasattr(preferences_form, "accept_ownership_transfers"):
+            try:
+                delattr(preferences_form, "accept_ownership_transfers")
+            except AttributeError:
+                pass
+
+    # Disable the transfer toggle while Profile visibility is Hidden. It
+    # cannot be enabled in that state (backend validation rejects
+    # restricted + True). JS re-enables it live when the user selects
+    # Public, so public + enable can still be saved in one step.
+    if "accept_ownership_transfers" in preferences_form._fields:
+        try:
+            stored_prefs = current_user.preferences or {}
+            stored_visibility = stored_prefs.get("visibility", "restricted")
+        except Exception:
+            stored_visibility = "restricted"
+        if stored_visibility == "restricted":
+            _transfer_field = preferences_form._fields["accept_ownership_transfers"]
+            _transfer_field.render_kw = {
+                **(_transfer_field.render_kw or {}),
+                "disabled": True,
+            }
 
     # Pick form
     is_read_only = current_app.config.get("USERPROFILES_READ_ONLY", False)
